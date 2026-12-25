@@ -14,7 +14,10 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelUuid;
@@ -50,6 +53,7 @@ public final class OckBleClient {
 
     private static final long SCAN_TIMEOUT_MS = 12000L;
     private static final long OP_TIMEOUT_MS = 5000L;
+    private static final long BT_ENABLE_TIMEOUT_MS = 8000L;
 
     private final Context appContext;
     private final Listener listener;
@@ -62,6 +66,9 @@ public final class OckBleClient {
     private boolean gattBusy = false;
     private boolean refreshedCacheOnce = false;
     private boolean sessionReadQueued = false;
+    private boolean btReceiverRegistered = false;
+    private boolean pendingConnect = false;
+    private boolean pendingScan = false;
 
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic cmdChar;
@@ -88,6 +95,45 @@ public final class OckBleClient {
                 if (!connected) {
                     notifyStatus("Not found", false);
                 }
+            }
+        }
+    };
+    private final Runnable btEnableTimeoutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            pendingConnect = false;
+            pendingScan = false;
+            unregisterBtReceiver();
+            if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled()) {
+                notifyStatus("BT OFF", false);
+            }
+        }
+    };
+    private final BroadcastReceiver btStateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (!BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
+                return;
+            }
+            int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+            if (state == BluetoothAdapter.STATE_ON) {
+                mainHandler.removeCallbacks(btEnableTimeoutRunnable);
+                unregisterBtReceiver();
+                final boolean doConnect = pendingConnect;
+                final boolean doScan = pendingScan;
+                pendingConnect = false;
+                pendingScan = false;
+                // Give Android 5.1 BLE stack a moment to finish coming up after radio turns on
+                mainHandler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (doConnect) {
+                            connect();
+                        } else if (doScan) {
+                            startScan();
+                        }
+                    }
+                }, 400L);
             }
         }
     };
@@ -118,13 +164,54 @@ public final class OckBleClient {
         }
     }
 
+    private void requestBluetoothEnable(boolean connectAfter, boolean scanAfter) {
+        pendingConnect = connectAfter;
+        pendingScan = scanAfter;
+        if (!btReceiverRegistered) {
+            appContext.registerReceiver(btStateReceiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+            btReceiverRegistered = true;
+        }
+        mainHandler.removeCallbacks(btEnableTimeoutRunnable);
+        mainHandler.postDelayed(btEnableTimeoutRunnable, BT_ENABLE_TIMEOUT_MS);
+        notifyStatus("BT ON...", false);
+        try {
+            if (!bluetoothAdapter.enable()) {
+                pendingConnect = false;
+                pendingScan = false;
+                mainHandler.removeCallbacks(btEnableTimeoutRunnable);
+                unregisterBtReceiver();
+                notifyStatus("BT OFF", false);
+            }
+        } catch (SecurityException e) {
+            pendingConnect = false;
+            pendingScan = false;
+            mainHandler.removeCallbacks(btEnableTimeoutRunnable);
+            unregisterBtReceiver();
+            notifyStatus("BT denied", false);
+        }
+    }
+
+    private void unregisterBtReceiver() {
+        if (btReceiverRegistered) {
+            try {
+                appContext.unregisterReceiver(btStateReceiver);
+            } catch (Exception ignored) {
+            }
+            btReceiverRegistered = false;
+        }
+    }
+
     public void connect() {
-        if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled()) {
-            notifyStatus("BT OFF", false);
+        if (bluetoothAdapter == null) {
+            notifyStatus("No BT", false);
             return;
         }
         if (sharedSecret == null) {
             notifyStatus("Set pwd (12+)", false);
+            return;
+        }
+        if (!bluetoothAdapter.isEnabled()) {
+            requestBluetoothEnable(true, false);
             return;
         }
         disconnectInternal(false);
@@ -144,6 +231,10 @@ public final class OckBleClient {
     }
 
     public void disconnect() {
+        pendingConnect = false;
+        pendingScan = false;
+        mainHandler.removeCallbacks(btEnableTimeoutRunnable);
+        unregisterBtReceiver();
         disconnectInternal(true);
     }
 
@@ -174,8 +265,12 @@ public final class OckBleClient {
     }
 
     public void startScan() {
-        if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled()) {
-            notifyStatus("BT OFF", false);
+        if (bluetoothAdapter == null) {
+            notifyStatus("No BT", false);
+            return;
+        }
+        if (!bluetoothAdapter.isEnabled()) {
+            requestBluetoothEnable(false, true);
             return;
         }
         stopScan();
