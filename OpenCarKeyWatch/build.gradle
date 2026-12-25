@@ -1,0 +1,24 @@
+buildscript {
+    repositories {
+        google()
+        jcenter()
+        mavenCentral()
+    }
+    dependencies {
+        // Classic AGP 3.x is the last generation with full MIPS/API 22 compatibility if NDK is ever added.
+        // Because this app is 100% pure Java with zero native .so libraries, the DEX runs on MIPS natively.
+        classpath "com.android.tools.build:gradle:3.5.4"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        jcenter()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

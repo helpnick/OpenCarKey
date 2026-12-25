@@ -1,0 +1,35 @@
+apply plugin: "com.android.application"
+
+android {
+    compileSdkVersion 22
+    buildToolsVersion "28.0.3"
+
+    defaultConfig {
+        applicationId "com.opencarkey.watch"
+        minSdkVersion 22
+        targetSdkVersion 22
+        versionCode 1
+        versionName "1.0"
+
+        // Target MIPS ABI explicitly (pure Java APK has no native .so libs, so it runs on MIPS directly)
+        ndk {
+            abiFilters "mips"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_7
+        targetCompatibility JavaVersion.VERSION_1_7
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources false
+        }
+    }
+}
+
+dependencies {
+    // Intentionally empty: zero third-party libraries (no AndroidX, no AppCompat, no Support libs).
+}

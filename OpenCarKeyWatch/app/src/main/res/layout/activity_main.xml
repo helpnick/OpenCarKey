@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingLeft="24dp"
+    android:paddingTop="28dp"
+    android:paddingRight="24dp"
+    android:paddingBottom="26dp">
+
+    <!-- Status line: tap to configure password / MAC / scan -->
+    <LinearLayout
+        android:id="@+id/status_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingTop="6dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="6dp">
+
+        <View
+            android:id="@+id/status_dot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginRight="8dp"
+            android:background="@drawable/status_dot" />
+
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/status_setup"
+            android:textColor="#E0E0E0"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 1: Two large round buttons (Lock / Unlock) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_lock"
+            android:layout_width="106dp"
+            android:layout_height="106dp"
+            android:layout_marginRight="14dp"
+            android:background="@drawable/btn_lock"
+            android:gravity="center"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_lock"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_unlock"
+            android:layout_width="106dp"
+            android:layout_height="106dp"
+            android:background="@drawable/btn_unlock"
+            android:gravity="center"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_unlock"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 2: One large pill button (Trunk) -->
+    <Button
+        android:id="@+id/btn_trunk"
+        android:layout_width="176dp"
+        android:layout_height="72dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/btn_trunk"
+        android:gravity="center"
+        android:stateListAnimator="@null"
+        android:text="@string/btn_trunk"
+        android:textAllCaps="true"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+</LinearLayout>
