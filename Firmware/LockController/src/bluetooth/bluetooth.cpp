@@ -291,6 +291,14 @@ namespace
         if (onUnlocked)
             onUnlocked(proximity);
 
+        // Solenoid has no open/closed sensor and returns to locked after the pulse
+        isLocked = true;
+        if (deviceConnected)
+        {
+            delay(20);
+            sendToClient(Esp32Response::LOCKED);
+        }
+
         if (DEBUG_MODE)
             Serial.println("Unlocked (proximity:" + String(proximity) + ")");
     }

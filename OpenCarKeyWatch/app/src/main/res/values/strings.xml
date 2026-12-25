@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenCarKey</string>
-    <string name="status_setup">Tap: setup</string>
-    <string name="btn_lock">Lock</string>
-    <string name="btn_unlock">Unlock</string>
-    <string name="btn_trunk">Trunk</string>
+    <string name="app_name">Door</string>
+    <string name="status_setup">Door: setup</string>
+    <string name="btn_open">OPEN</string>
+    <string name="btn_setup">Setup</string>
 </resources>

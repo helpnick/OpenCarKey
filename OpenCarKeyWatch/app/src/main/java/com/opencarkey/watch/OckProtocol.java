@@ -10,6 +10,10 @@ public final class OckProtocol {
 
     public static final String PROTOCOL_VERSION = "V5";
 
+    // Target device defaults
+    public static final String DEFAULT_DEVICE_NAME = "Door";
+    public static final String DEFAULT_MAC = "58:2A:BD:60:A3:3A";
+
     // BLE GATT UUIDs
     public static final UUID SERVICE_UUID =
             UUID.fromString("0000ffe0-0000-1000-8000-00805f9b34fb");
